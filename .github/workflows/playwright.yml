@@ -1,31 +1,46 @@
 name: Playwright Tests
+
 on:
   # push:
   #   branches: [ main, master ]
   # pull_request:
   #   branches: [ main, master ]
-  workflow_dispatch: 
+  workflow_dispatch:
+
 jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 18
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
-          cache: yarn
+          node-version: '18'
+          cache: 'yarn'
+
+      - name: Enable Corepack and set Yarn 1.22.19
+        run: |
+          sudo corepack enable
+          corepack prepare yarn@1.22.19 --activate
+          yarn --version
+
       - name: Install dependencies
         run: yarn install --frozen-lockfile
+
       - name: Install Playwright Browsers
         run: yarn playwright install --with-deps
+
       - name: Start API and Web servers
         run: |
           cd apps/api && yarn dev &
           cd apps/web && yarn dev &
           npx wait-on http://localhost:3333 http://127.0.0.1:8080 --timeout 60000
+
       - name: Run Playwright tests
         run: yarn playwright test
+
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
