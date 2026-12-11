@@ -34,8 +34,19 @@ jobs:
 
       - name: Start API and Web servers
         run: |
-          cd apps/api && yarn dev &
-          cd apps/web && yarn dev &
+          # API
+          cd apps/api
+          npm install
+          npm run db:init
+          npm run dev &
+          cd ../..
+
+          # Web
+          cd apps/web
+          npm install
+          npm run dev &
+          cd ../..
+
           npx wait-on http://localhost:3333 http://127.0.0.1:8080 --timeout 60000
 
       - name: Run Playwright tests
