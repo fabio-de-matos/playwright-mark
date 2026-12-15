@@ -1,10 +1,10 @@
 name: Playwright Tests
 
 on:
-  # push:
-  #   branches: [main, master]
-  # pull_request:
-  #   branches: [main, master]
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
   workflow_dispatch:
 
 env:
@@ -21,6 +21,13 @@ jobs:
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4
+
+      - name: Diagnóstico - estrutura do repositório
+        run: |
+          pwd
+          ls -la
+          echo "--- pastas 'apps', 'api' e 'web' encontradas ---"
+          find . -maxdepth 5 -type d \( -name apps -o -name api -o -name web \) -not -path '*/node_modules/*' -not -path './.git/*'
 
       - name: Configurar Node 18
         uses: actions/setup-node@v4
