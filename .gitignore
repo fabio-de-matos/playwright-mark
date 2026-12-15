@@ -24,3 +24,8 @@ coverage/
 # Sistema operacional
 .DS_Store
 Thumbs.db
+
+# Banco de dados local
+apps/api/src/database/database.sqlite
+apps/api/src/database/database.sqlite-shm
+apps/api/src/database/database.sqlite-wal
