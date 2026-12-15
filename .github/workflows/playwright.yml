@@ -99,6 +99,10 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: yarn playwright install --with-deps
 
+      - name: Criar .env a partir do arquivo de exemplo
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: cp .env.example .env
+
       - name: Playwright - executar testes
         working-directory: ${{ env.PROJECT_DIR }}
         env:
