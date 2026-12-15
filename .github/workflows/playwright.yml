@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 env:
-  PROJECT_DIR: playwright-mark
+  PROJECT_DIR: .
   API_URL: http://localhost:3333
   WEB_URL: http://127.0.0.1:8080
 
