@@ -36,10 +36,13 @@ jobs:
 
       - name: Iniciar API e Web em background e aguardar
         run: |
-          npm --prefix apps/api run db:init
-          nohup npm --prefix apps/api run dev > "$RUNNER_TEMP/api.log" 2>&1 &
-          nohup npm --prefix apps/web run dev > "$RUNNER_TEMP/web.log" 2>&1 &
-          npx --yes wait-on "$API_URL" "$WEB_URL" -t 60000
+          (cd apps/api && npm run db:init && nohup npm run dev > "$RUNNER_TEMP/api.log" 2>&1 &)
+          (cd apps/web && nohup npm run dev > "$RUNNER_TEMP/web.log" 2>&1 &)
+          npx --yes wait-on tcp:localhost:3333 tcp:127.0.0.1:8080 -t 60000 || {
+            echo "=== LOG DA API ===" && cat "$RUNNER_TEMP/api.log"
+            echo "=== LOG DO WEB ===" && cat "$RUNNER_TEMP/web.log"
+            exit 1
+          }
 
       - name: Preparar ambiente e instalar navegadores
         run: |
