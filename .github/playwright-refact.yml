@@ -1,0 +1,66 @@
+name: Playwright Tests Refactored
+
+on:
+  # push:
+  #   branches: [main, master]
+  # pull_request:
+  #   branches: [main, master]
+  workflow_dispatch:
+
+env:
+  API_URL: http://localhost:3333
+  WEB_URL: http://127.0.0.1:8080
+
+jobs:
+  playwright:
+    name: Executar testes Playwright
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 18 e Yarn
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'yarn'
+      - run: corepack enable && corepack prepare yarn@1.22.19 --activate
+
+      - name: Instalar dependências (Root, API e Web)
+        run: |
+          yarn install --frozen-lockfile
+          npm --prefix apps/api ci
+          npm --prefix apps/web ci
+
+      - name: Iniciar API e Web em background e aguardar
+        run: |
+          npm --prefix apps/api run db:init
+          nohup npm --prefix apps/api run dev > "$RUNNER_TEMP/api.log" 2>&1 &
+          nohup npm --prefix apps/web run dev > "$RUNNER_TEMP/web.log" 2>&1 &
+          npx --yes wait-on "$API_URL" "$WEB_URL" -t 60000
+
+      - name: Preparar ambiente e instalar navegadores
+        run: |
+          cp .env.example .env
+          yarn playwright install --with-deps chromium
+
+      - name: Executar testes Playwright
+        env:
+          CI: true
+          PLAYWRIGHT_HTML_OPEN: never
+        run: yarn playwright test --reporter=list,html
+
+      - name: Publicar relatórios e logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          retention-days: 14
+          if-no-files-found: ignore
+          path: |
+            playwright-report/
+            test-results/
+            ${{ runner.temp }}/api.log
+            ${{ runner.temp }}/web.log
