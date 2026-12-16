@@ -30,7 +30,7 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL: process.env.BASE_URL,
     screenshot: {
-      mode: 'only-on-failure',
+      mode: 'on',
       fullPage: false,
     },
 
